@@ -1,0 +1,11 @@
+[package]
+name = "axiom-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "axiom-shark"
+path = "src/main.rs"
+
+[dependencies]
+axiom-core = { path = "../axiom-core" }

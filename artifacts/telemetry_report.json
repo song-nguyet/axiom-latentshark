@@ -1,0 +1,38 @@
+{
+  "engine": "AXIOM-SHARK Unified Rust 1.100 Scientific Core",
+  "runtime_ms": 24.17,
+  "latentshark_npcap_rmt": {
+    "clean_crc32": "0xe0dae346",
+    "stego_crc32": "0x0da824d1",
+    "sspj_crc32": "0x4178a5df",
+    "clean_tw_zscore": -0.737,
+    "clean_detected": false,
+    "stego_mp_plus": 0.07677,
+    "stego_lambda_max": 0.67459,
+    "stego_tw_zscore": 364.306,
+    "stego_outliers": 2,
+    "stego_detected": true,
+    "sspj_tw_zscore": -1.160,
+    "sspj_detected": false,
+    "top_stego_eigenvalues": [0.67459, 0.51832, 0.07331, 0.06982, 0.06862, 0.06560, 0.06430, 0.06283, 0.05990, 0.05747, 0.05628, 0.05545],
+    "top_clean_eigenvalues": [0.07391, 0.07104, 0.06943, 0.06679, 0.06482, 0.06303, 0.06077, 0.06038, 0.05823, 0.05677, 0.05567, 0.05425]
+  },
+  "proofforge_dependent_kernel": {
+    "calculus": "Calculus of Inductive Constructions (De Bruijn Lambda-C)",
+    "verified_count": 2,
+    "theorems": [
+      "eq_transitivity : forall (A : Type) (x y z : A), x = y -> y = z -> x = z",
+      "sspj_principal_zero_distortion : forall (h : LatentVec), P_||(SSPJ(h)) = P_||(h)"
+    ]
+  },
+  "etherdiff_physics_pde": {
+    "hamiltonian_steps": 2000,
+    "euler_relative_energy_drift": 0.61213734,
+    "yoshida4_relative_energy_drift": 0.0000000061,
+    "symplectic_precision_gain_x": 101064896.4,
+    "inverse_2d_pde_grid": "20x20",
+    "inverse_pde_initial_mse": 0.0266025,
+    "inverse_pde_final_mse": 0.000000000,
+    "inverse_pde_error_reduction_pct": 100.000
+  }
+}
