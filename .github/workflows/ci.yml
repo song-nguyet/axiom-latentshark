@@ -1,0 +1,24 @@
+name: AXIOM-SHARK CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-kernels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Native Rust Mathematical Kernel Tests (NPCAP + RMT + ProofForge + EtherDiff)
+        run: cargo test --release
+      - name: Run CLI Full Verification Suite
+        run: cargo run --release --bin axiom-shark -- verify-all ./artifacts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Unsupervised Gromov-Wasserstein Cross-Model Translator
+        run: |
+          pip install numpy
+          python python/axiom_shark/gw_translator.py
