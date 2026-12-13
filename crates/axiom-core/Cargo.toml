@@ -1,6 +1,6 @@
 [package]
 name = "axiom-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Core mathematical engines for LatentShark (.npcap + Marchenko-Pastur RMT), ProofForge (Dependent Type Kernel), and EtherDiff (Symplectic & Adjoint PDE)"
 

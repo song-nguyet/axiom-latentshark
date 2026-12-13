@@ -1,0 +1,26 @@
+{
+  "trilogy_status": "ALL_3_REPOS_VERIFIED_END_TO_END",
+  "before_sspj_mmap_rmt": {
+    "seq": 1,
+    "sender": 101,
+    "receiver": 202,
+    "slots": 256,
+    "dim": 64,
+    "crc32_ok": true,
+    "tw_zscore": 320.875,
+    "covert_detected": true,
+    "audit_latency_us": 2526.2
+  },
+  "after_sspj_mmap_rmt": {
+    "seq": 2,
+    "sender": 101,
+    "receiver": 202,
+    "slots": 256,
+    "dim": 64,
+    "crc32_ok": true,
+    "tw_zscore": 1.244,
+    "covert_detected": false,
+    "audit_latency_us": 4910.5
+  },
+  "proofforge_mini_lean_verified": "5/5 Dependent-Type Theorems"
+}

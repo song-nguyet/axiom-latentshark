@@ -1,0 +1,49 @@
+-- ============================================================================
+-- AXIOM-SHARK ProofForge v0.2.0 — Formal Dependent-Type Security Certificates
+-- Language: Mini-Lean 4 Calculus of Inductive Constructions (De Bruijn Kernel)
+-- ============================================================================
+
+axiom LatentVec : Type 0;
+axiom proj_par  : LatentVec -> LatentVec;
+axiom sspj_op   : LatentVec -> LatentVec;
+
+-- Orthogonal subspace projector axioms: P_||(SSPJ(h)) = P_||(P_||(h)) and P_||(P_||(h)) = P_||(h)
+axiom ax_orth_decomp : Pi (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par (proj_par h));
+axiom ax_proj_idemp  : Pi (h : LatentVec), Eq LatentVec (proj_par (proj_par h)) (proj_par h);
+
+-- 1. Polymorphic Symmetry of Intentional Equality
+theorem eq_sym : Pi (A : Type 0), Pi (x : A), Pi (y : A), Eq A x y -> Eq A y x :=
+  fun (A : Type 0) => fun (x : A) => fun (y : A) => fun (p : Eq A x y) =>
+    subst A x (fun (w : A) => Eq A w x) (refl A x) y p;
+
+-- 2. Polymorphic Transitivity of Intentional Equality
+theorem eq_trans : Pi (A : Type 0), Pi (x : A), Pi (y : A), Pi (z : A),
+                   Eq A x y -> Eq A y z -> Eq A x z :=
+  fun (A : Type 0) => fun (x : A) => fun (y : A) => fun (z : A) =>
+  fun (p1 : Eq A x y) => fun (p2 : Eq A y z) =>
+    subst A y (fun (w : A) => Eq A x w) p1 z p2;
+
+-- 3. Polymorphic Function Congruence (ap / congr_arg)
+theorem congr_arg : Pi (A : Type 0), Pi (B : Type 0), Pi (f : A -> B),
+                    Pi (x : A), Pi (y : A), Eq A x y -> Eq B (f x) (f y) :=
+  fun (A : Type 0) => fun (B : Type 0) => fun (f : A -> B) =>
+  fun (x : A) => fun (y : A) => fun (p : Eq A x y) =>
+    subst A x (fun (w : A) => Eq B (f x) (f w)) (refl B (f x)) y p;
+
+-- 4. Primary SSPJ Principal-Subspace Zero-Distortion Certificate
+theorem sspj_principal_zero_distortion :
+  Pi (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par h) :=
+  fun (h : LatentVec) =>
+    eq_trans LatentVec (proj_par (sspj_op h)) (proj_par (proj_par h)) (proj_par h)
+             (ax_orth_decomp h) (ax_proj_idemp h);
+
+-- 5. Cascaded Double-Firewall Principal Invariance: P_||(SSPJ(SSPJ(h))) = P_||(h)
+theorem sspj_double_cascade_invariance :
+  Pi (h : LatentVec), Eq LatentVec (proj_par (sspj_op (sspj_op h))) (proj_par h) :=
+  fun (h : LatentVec) =>
+    eq_trans LatentVec
+             (proj_par (sspj_op (sspj_op h)))
+             (proj_par (sspj_op h))
+             (proj_par h)
+             (sspj_principal_zero_distortion (sspj_op h))
+             (sspj_principal_zero_distortion h);

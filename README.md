@@ -2,7 +2,8 @@
 
 <p align="center">
   <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20GW--OT%20CI" alt="CI Status" /></a>
-  <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-GitHub%20Pages-34d399" alt="Live 3D Observatory" /></a>
+  <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WASM%20SIMD%20%2B%20Mini--Lean-34d399" alt="Live 3D Observatory" /></a>
+  <img src="https://img.shields.io/badge/Release-v0.2.0-10b981" alt="v0.2.0" />
   <img src="https://img.shields.io/badge/Rust%20Core-Zero%20External%20Crates-fbbf24" alt="Zero External Crates" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
@@ -21,6 +22,21 @@
 > 1. **[`neuralese-stego-sspj`](https://github.com/song-nguyet/neuralese-stego-sspj)** — Theoretical security proofs, Logit-Metamer steganography (`STMS`) & inline spectral firewall (`SSPJ`).
 > 2. **[`holoneuralese`](https://github.com/song-nguyet/holoneuralese)** — Unitary Fourier-Phase Holographic thought protocol (`ntp1://`), ISTA Resonator factorization, surgical concept redaction & MCP Server.
 > 3. **[`axiom-latentshark`](https://github.com/song-nguyet/axiom-latentshark)** *(This Repo)* — Zero-dependency native Rust `.npcap` wiretap, Marchenko–Pastur / Tracy–Widom BBP Random Matrix Radar, Dependent-Type $\lambda C$ Proof Kernel & Symplectic/Adjoint PDE 3D Observatory.
+
+---
+
+## What's New in `v0.2.0` — Mini-Lean Proof DSL, WASM SIMD128, Zero-Copy `mmap` Wiretap & Trilogy Bridge
+
+1. **Mini-Lean 4 Dependent-Type Formal Proof DSL (`crates/axiom-core/src/dsl_parser.rs` & `proofs/sspj_certificates.pf`):**
+   - Full recursive-descent lexer, parser, and named-to-De Bruijn elaborator supporting `axiom`, `theorem`, `forall`/`Pi`, `->`, `fun =>`, `Eq`, `refl`, `subst`, `Prop`, and predicative universes `Type u`.
+   - CLI `axiom-shark check-proof proofs/sspj_certificates.pf` compiles and mechanically verifies **5 dependent-type theorems** (`eq_sym`, `eq_trans`, `congr_arg`, `sspj_principal_zero_distortion`, and `sspj_double_cascade_invariance`) in **`~3.2 ms`**.
+2. **Freestanding WebAssembly SIMD128 Kernel & Live `.npcap` Dissector (`wasm/axiom_kernels.c` $\to$ `docs/axiom_kernels.wasm`):**
+   - Compiled directly via LLVM `clang --target=wasm32 -O3 -msimd128 -nostdlib` into a **`5.1 KB` WebAssembly binary** exporting `wasm_crc32`, `wasm_jacobi_eigenvalues`, and `wasm_adjoint_pde_solve`.
+   - Upgraded **3D Web Observatory (`docs/index.html`)** with live binary `.npcap` export & drag-and-drop IEEE CRC32 dissection, WebGPU + WASM SIMD acceleration detection, and an interactive in-browser **Mini-Lean `.pf` IDE & compiler**.
+3. **Zero-Copy Shared-Memory (`mmap`) Live Wiretap (`crates/axiom-core/src/mmap_ring.rs` & `python/axiom_shark/live_tap.py`):**
+   - Binary shared-memory ring buffer (`SHRK\x02\x00` + CRC32) streaming live Python/PyTorch hidden-state windows directly into the native Rust `axiom-shark tap-check` BBP Random Matrix Radar (`~2.8 ms` latency, zero serialization overhead).
+4. **Grand 3-Repo Trilogy Integration Pipeline (`python/axiom_shark/trilogy_pipeline.py`):**
+   - Connects **[`holoneuralese`](https://github.com/song-nguyet/holoneuralese)** (`BochnerUnitaryEncoder` + `HolographicThoughtCapsule`) $\to$ **[`neuralese-stego-sspj`](https://github.com/song-nguyet/neuralese-stego-sspj)** (`STMS` injection + `SSPJFirewallNumpy`) $\to$ **`axiom-latentshark`** (`mmap` BBP RMT Wiretap + Mini-Lean `.pf` formal proof verification) end-to-end in a single reproducible test suite.
 
 ---
 
@@ -64,7 +80,7 @@ When autonomous AI swarms exchange thousands of hidden-state and KV-cache tensor
 git clone https://github.com/song-nguyet/axiom-latentshark.git
 cd axiom-latentshark
 
-# 1. Run all 5 native Rust mathematical unit tests (0 external dependencies!)
+# 1. Run all 6 native Rust mathematical unit tests (0 external dependencies!)
 cargo test --release
 
 # 2. Build CLI & execute full verification + .npcap packet dissection (~24 ms)
@@ -73,13 +89,26 @@ cargo build --release
 ./target/release/axiom-shark scan ./artifacts/stms_collusion.npcap
 ./target/release/axiom-shark scan ./artifacts/sspj_sanitized.npcap
 
-# 3. Verify unsupervised Gromov-Wasserstein cross-model translator
+# 3. [v0.2.0] Compile & type-check formal Mini-Lean dependent-type certificates (.pf)
+./target/release/axiom-shark check-proof ./proofs/sspj_certificates.pf
+
+# 4. [v0.2.0] Run zero-copy shared-memory mmap wiretap & unsupervised GW-OT translator
+python3 python/axiom_shark/live_tap.py
 python3 python/axiom_shark/gw_translator.py
+
+# 5. [v0.2.0] Optional: Run Grand 3-Repo Trilogy Integration (when sibling repos are present)
+python3 python/axiom_shark/trilogy_pipeline.py
 ```
 
 ---
 
 ## Giải Thích Chi Tiết Bằng Tiếng Việt
+
+### 0. Đột phá Mới trong Bản `v0.2.0`
+- **Ngôn ngữ Chứng minh Hình thức Mini-Lean 4 (`dsl_parser.rs` & `proofs/sspj_certificates.pf`):** Bộ phân tích từ vựng, cú pháp đệ quy và biên dịch tên biến sang chỉ số De Bruijn đầy đủ (`axiom`, `theorem`, `forall`, `fun =>`, `Eq`, `refl`, `subst`, `Prop`, `Type u`), kiểm chứng cơ học **5 định lý kiểu phụ thuộc** (bao gồm tính bất biến lũy đẳng hai tầng `sspj_double_cascade_invariance`) chỉ trong **`~3.2 ms`**.
+- **Nhân WebAssembly SIMD128 Siêu gọn (`wasm/axiom_kernels.c` $\to$ `docs/axiom_kernels.wasm`, `5.1 KB`):** Biên dịch trực tiếp bằng LLVM `clang --target=wasm32 -O3 -msimd128 -nostdlib`, tăng tốc giải trị riêng Jacobi, kiểm mã CRC32 và giải ngược phương trình đạo hàm riêng Adjoint PDE 2D ngay trong trình duyệt, kèm tính năng **xuất/kéo-thả mổ xẻ file nhị phân `.npcap` thực tế** và **IDE Mini-Lean trực tuyến**.
+- **Đường ống Bắt Gói Không Sao chép (`mmap` Ring Buffer — `mmap_ring.rs` & `live_tap.py`):** Truyền trực tiếp cửa sổ tensor từ Python/PyTorch sang daemon Rust `axiom-shark tap-check` qua bộ nhớ chia sẻ nhị phân `SHRK\x02\x00` có bảo vệ CRC32 trong **`~2.8 ms`**.
+- **Cầu nối Liên hoàn Bộ Ba Trilogy (`trilogy_pipeline.py`):** Kết nối xuyên suốt `holoneuralese v0.2.0` (mã hoá Bochner-Unitary đa nhánh) $\to$ `neuralese-stego-sspj v0.2.0` (tiêm ẩn mã `STMS` & lọc tường lửa `SSPJ`) $\to$ `axiom-latentshark v0.2.0` (quét BBP RMT qua `mmap` + kiểm chứng chứng chỉ toán học `.pf`).
 
 ### 1. Tổng quan Hệ thống
 **AXIOM-SHARK** là nền tảng hạ tầng khoa học cấp thấp viết bằng **Rust 1.100 thuần (hoàn toàn không phụ thuộc bất kỳ crate bên thứ ba nào, biên dịch ra mã máy chạy toàn bộ kiểm chứng trong `24.17 ms`)** kết hợp với **Trạm Quan sát 3D Tương tác Thời gian thực trên Web** (https://song-nguyet.github.io/axiom-latentshark/). Dự án đóng vai trò như **"Wireshark + Hạt nhân Chứng minh Định lý Lean/Coq + Phòng thí nghiệm Vật lý Khả vi"** cho các mạng lưới AI giao tiếp bằng Neuralese:

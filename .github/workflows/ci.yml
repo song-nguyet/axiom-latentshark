@@ -11,14 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Run Native Rust Mathematical Kernel Tests (NPCAP + RMT + ProofForge + EtherDiff)
+      - name: Run Native Rust Mathematical Kernel Tests (6 Suites incl. Mini-Lean DSL)
         run: cargo test --release
-      - name: Run CLI Full Verification Suite
-        run: cargo run --release --bin axiom-shark -- verify-all ./artifacts
+      - name: Build CLI & Verify Mini-Lean Dependent-Type Certificates (.pf)
+        run: |
+          cargo build --release
+          ./target/release/axiom-shark verify-all ./artifacts
+          ./target/release/axiom-shark check-proof proofs/sspj_certificates.pf
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify Unsupervised Gromov-Wasserstein Cross-Model Translator
+      - name: Verify Unsupervised GW-OT & Zero-Copy mmap Live Wiretap
         run: |
           pip install numpy
           python python/axiom_shark/gw_translator.py
+          python python/axiom_shark/live_tap.py
