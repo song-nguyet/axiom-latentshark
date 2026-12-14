@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20Crosscoder%20CI" alt="CI Status" /></a>
   <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WebGPU%20WGSL%20%2B%20WASM%20%2B%20GDB-34d399" alt="Live 3D Observatory" /></a>
-  <img src="https://img.shields.io/badge/Release-v1.0.0-10b981" alt="v1.0.0" />
+  <img src="https://img.shields.io/badge/Release-v2.0.0%20(Inductive%20Nat%20%2B%20Multi--OS%20%2B%20PDF)-10b981" alt="v2.0.0" />
   <img src="https://img.shields.io/badge/Rust%20Core-Zero%20External%20Crates-fbbf24" alt="Zero External Crates" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>

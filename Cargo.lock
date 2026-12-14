@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "axiom-cli"
-version = "1.0.0"
+version = "2.0.0"
 dependencies = [
  "axiom-core",
 ]
 
 [[package]]
 name = "axiom-core"
-version = "1.0.0"
+version = "2.0.0"

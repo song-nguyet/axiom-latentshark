@@ -19,6 +19,7 @@ jobs:
           ./target/release/axiom-shark verify-all ./artifacts
           ./target/release/axiom-shark check-proof proofs/sspj_certificates.pf
           ./target/release/axiom-shark check-proof proofs/sspj_v1_tactics.pf
+          ./target/release/axiom-shark check-proof proofs/inductive_nat_sspj.pf
           ./target/release/axiom-shark crosscoder-gdb
       - uses: actions/setup-python@v5
         with:

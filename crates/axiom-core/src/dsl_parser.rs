@@ -22,6 +22,7 @@ enum Tok {
     Arrow,    // ->
     FatArrow, // =>
     KwAxiom,
+    KwDef,
     KwTheorem,
     KwPi,
     KwFun,
@@ -30,6 +31,10 @@ enum Tok {
     KwEq,
     KwRefl,
     KwSubst,
+    KwNat,
+    KwZero,
+    KwSucc,
+    KwNatRec,
     KwBy,
     KwAutoEq,
     Eof,
@@ -118,6 +123,7 @@ fn tokenize(src: &str) -> Result<Vec<Tok>, String> {
             let word = &src[start..i];
             let tok = match word {
                 "axiom" => Tok::KwAxiom,
+                "def" => Tok::KwDef,
                 "theorem" => Tok::KwTheorem,
                 "Pi" | "forall" => Tok::KwPi,
                 "fun" => Tok::KwFun,
@@ -126,6 +132,10 @@ fn tokenize(src: &str) -> Result<Vec<Tok>, String> {
                 "Eq" => Tok::KwEq,
                 "refl" => Tok::KwRefl,
                 "subst" => Tok::KwSubst,
+                "Nat" => Tok::KwNat,
+                "zero" => Tok::KwZero,
+                "succ" => Tok::KwSucc,
+                "nat_rec" => Tok::KwNatRec,
                 "by" => Tok::KwBy,
                 "auto_eq" => Tok::KwAutoEq,
                 _ => Tok::Ident(word.to_string()),
@@ -383,9 +393,14 @@ fn solve_eq_goal(
 struct Parser {
     toks: Vec<Tok>,
     pos: usize,
+    defs: Vec<(String, Term)>,
 }
 
 impl Parser {
+    fn lookup_def(&self, name: &str) -> Option<&Term> {
+        self.defs.iter().rev().find(|(n, _)| n == name).map(|(_, t)| t)
+    }
+
     fn peek(&self) -> &Tok {
         self.toks.get(self.pos).unwrap_or(&Tok::Eof)
     }
@@ -460,12 +475,30 @@ impl Parser {
     fn is_atom_start(&self) -> bool {
         matches!(
             self.peek(),
-            Tok::Ident(_) | Tok::LParen | Tok::KwProp | Tok::KwType
+            Tok::Ident(_) | Tok::LParen | Tok::KwProp | Tok::KwType | Tok::KwNat | Tok::KwZero
         )
     }
 
     fn parse_app(&mut self, scope: &mut Vec<String>) -> Result<Term, String> {
         match self.peek() {
+            Tok::KwSucc => {
+                self.next();
+                let n = self.parse_atom(scope)?;
+                Ok(Term::Succ(Box::new(n)))
+            }
+            Tok::KwNatRec => {
+                self.next();
+                let motive = self.parse_atom(scope)?;
+                let base = self.parse_atom(scope)?;
+                let step = self.parse_atom(scope)?;
+                let target = self.parse_atom(scope)?;
+                Ok(Term::NatRec {
+                    motive: Box::new(motive),
+                    base: Box::new(base),
+                    step: Box::new(step),
+                    target: Box::new(target),
+                })
+            }
             Tok::KwEq => {
                 self.next();
                 let ty = self.parse_atom(scope)?;
@@ -510,6 +543,8 @@ impl Parser {
     fn parse_atom(&mut self, scope: &mut Vec<String>) -> Result<Term, String> {
         match self.next() {
             Tok::KwProp => Ok(Term::Sort(0)),
+            Tok::KwNat => Ok(Term::Nat),
+            Tok::KwZero => Ok(Term::Zero),
             Tok::KwType => {
                 let level = if let Tok::Nat(u) = self.peek().clone() {
                     self.next();
@@ -530,6 +565,9 @@ impl Parser {
                         return Ok(Term::Var(rev_idx));
                     }
                 }
+                if let Some(closed_body) = self.lookup_def(&name) {
+                    return Ok(closed_body.clone());
+                }
                 Ok(Term::Const(name))
             }
             other => Err(format!("Unexpected token in atomic expression: {other:?}")),
@@ -547,7 +585,11 @@ pub struct ProofCheckSummary {
 /// Parses, synthesizes `by auto_eq` tactics, and mechanically verifies an entire `.pf` script!
 pub fn check_proof_script(script: &str) -> Result<ProofCheckSummary, String> {
     let toks = tokenize(script)?;
-    let mut parser = Parser { toks, pos: 0 };
+    let mut parser = Parser {
+        toks,
+        pos: 0,
+        defs: Vec::new(),
+    };
     let mut env = GlobalEnv::new();
     let mut axioms_loaded = Vec::new();
     let mut theorems_verified = Vec::new();
@@ -563,6 +605,19 @@ pub fn check_proof_script(script: &str) -> Result<ProofCheckSummary, String> {
                 parser.expect(&Tok::Semi)?;
                 env.add_axiom(&name, ty)?;
                 axioms_loaded.push(name);
+            }
+            Tok::KwDef => {
+                let name = parser.expect_ident()?;
+                parser.expect(&Tok::Colon)?;
+                let mut scope = Vec::new();
+                let expected_ty = parser.parse_expr(&mut scope)?;
+                parser.expect(&Tok::ColonEq)?;
+                let mut body_scope = Vec::new();
+                let body = parser.parse_expr(&mut body_scope)?;
+                parser.expect(&Tok::Semi)?;
+                // Verify closed definition body inside trusted kernel before allowing unfolding!
+                env.verify_theorem(&name, expected_ty, body.clone())?;
+                parser.defs.push((name, body));
             }
             Tok::KwTheorem => {
                 let name = parser.expect_ident()?;

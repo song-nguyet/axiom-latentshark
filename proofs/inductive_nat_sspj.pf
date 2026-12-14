@@ -1,0 +1,76 @@
+-- ============================================================================
+-- AXIOM-SHARK ProofForge v2.0.0 — Calculus of Inductive Constructions (`Nat`)
+-- Proves All-N-Hops Firewall Principal Zero-Distortion by Dependent Induction!
+-- ============================================================================
+
+axiom LatentVec : Type 0;
+axiom proj_par  : LatentVec -> LatentVec;
+axiom sspj_op   : LatentVec -> LatentVec;
+
+axiom ax_orth_decomp : forall (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par (proj_par h));
+axiom ax_proj_idemp  : forall (h : LatentVec), Eq LatentVec (proj_par (proj_par h)) (proj_par h);
+
+-- 1. Polymorphic Transitivity & Congruence synthesized via `by auto_eq`
+theorem eq_trans :
+  forall (A : Type 0), forall (x : A), forall (y : A), forall (z : A),
+    Eq A x y -> Eq A y z -> Eq A x z :=
+  by auto_eq;
+
+theorem congr_succ :
+  forall (x : Nat), forall (y : Nat), Eq Nat x y -> Eq Nat (succ x) (succ y) :=
+  fun (x : Nat) => fun (y : Nat) => fun (p : Eq Nat x y) =>
+    subst Nat x (fun (w : Nat) => Eq Nat (succ x) (succ w)) (refl Nat (succ x)) y p;
+
+-- 2. Single-Hop SSPJ Principal Subspace Invariance (synthesized automatically)
+theorem sspj_one_hop :
+  forall (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par h) :=
+  by auto_eq;
+
+-- 3. Recursive Peano Addition defined via `nat_rec` (recursing on first argument)
+def nat_add : Nat -> Nat -> Nat :=
+  fun (n : Nat) => fun (m : Nat) =>
+    nat_rec (fun (k : Nat) => Nat)
+            m
+            (fun (k : Nat) => fun (acc : Nat) => succ acc)
+            n;
+
+-- 4. Computational iota-reduction check: `0 + m = m` holds definitionally by `refl`!
+theorem nat_add_zero_left :
+  forall (m : Nat), Eq Nat (nat_add zero m) m :=
+  fun (m : Nat) => refl Nat m;
+
+-- 5. Dependent Mathematical Induction: `forall n : Nat, n + 0 = n`!
+theorem nat_add_zero_right :
+  forall (n : Nat), Eq Nat (nat_add n zero) n :=
+  fun (n : Nat) =>
+    nat_rec (fun (k : Nat) => Eq Nat (nat_add k zero) k)
+            (refl Nat zero)
+            (fun (k : Nat) => fun (ih : Eq Nat (nat_add k zero) k) =>
+              congr_succ (nat_add k zero) k ih)
+            n;
+
+-- 6. Recursive N-Hop SSPJ Firewall Pipeline: `iter_sspj 0 h = h`, `iter_sspj (succ k) h = sspj_op (iter_sspj k h)`
+def iter_sspj : Nat -> LatentVec -> LatentVec :=
+  fun (n : Nat) => fun (h : LatentVec) =>
+    nat_rec (fun (k : Nat) => LatentVec)
+            h
+            (fun (k : Nat) => fun (prev : LatentVec) => sspj_op prev)
+            n;
+
+-- 7. GRAND INDUCTIVE SECURITY CERTIFICATE:
+--    For ALL natural numbers `n : Nat` (arbitrarily deep multi-agent chains!),
+--    `P_||(SSPJ^n(h)) = P_||(h)` holds with zero principal distortion!
+theorem sspj_all_n_hops_invariance :
+  forall (n : Nat), forall (h : LatentVec),
+    Eq LatentVec (proj_par (iter_sspj n h)) (proj_par h) :=
+  fun (n : Nat) => fun (h : LatentVec) =>
+    nat_rec (fun (k : Nat) => Eq LatentVec (proj_par (iter_sspj k h)) (proj_par h))
+            (refl LatentVec (proj_par h))
+            (fun (k : Nat) => fun (ih : Eq LatentVec (proj_par (iter_sspj k h)) (proj_par h)) =>
+              eq_trans LatentVec
+                       (proj_par (sspj_op (iter_sspj k h)))
+                       (proj_par (iter_sspj k h))
+                       (proj_par h)
+                       (sspj_one_hop (iter_sspj k h))
+                       ih)
+            n;

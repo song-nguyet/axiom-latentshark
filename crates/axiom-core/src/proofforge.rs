@@ -38,6 +38,19 @@ pub enum Term {
     },
     /// Domain constant / axiom reference from verified environment
     Const(String),
+    /// Inductive Natural Number Type `Nat : Type 0`
+    Nat,
+    /// Inductive Base Constructor `zero : Nat`
+    Zero,
+    /// Inductive Successor Constructor `succ n : Nat`
+    Succ(Box<Term>),
+    /// Dependent Eliminator / Induction Principle `nat_rec P base step target : P target`
+    NatRec {
+        motive: Box<Term>,
+        base: Box<Term>,
+        step: Box<Term>,
+        target: Box<Term>,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -97,6 +110,15 @@ pub fn shift(term: &Term, delta: isize, cutoff: usize) -> Term {
         }
         Term::Sort(u) => Term::Sort(*u),
         Term::Const(c) => Term::Const(c.clone()),
+        Term::Nat => Term::Nat,
+        Term::Zero => Term::Zero,
+        Term::Succ(n) => Term::Succ(Box::new(shift(n, delta, cutoff))),
+        Term::NatRec { motive, base, step, target } => Term::NatRec {
+            motive: Box::new(shift(motive, delta, cutoff)),
+            base: Box::new(shift(base, delta, cutoff)),
+            step: Box::new(shift(step, delta, cutoff)),
+            target: Box::new(shift(target, delta, cutoff)),
+        },
         Term::Pi(a, b) => Term::Pi(
             Box::new(shift(a, delta, cutoff)),
             Box::new(shift(b, delta, cutoff + 1)),
@@ -141,6 +163,15 @@ pub fn subst(term: &Term, target_idx: usize, rep: &Term) -> Term {
         }
         Term::Sort(u) => Term::Sort(*u),
         Term::Const(c) => Term::Const(c.clone()),
+        Term::Nat => Term::Nat,
+        Term::Zero => Term::Zero,
+        Term::Succ(n) => Term::Succ(Box::new(subst(n, target_idx, rep))),
+        Term::NatRec { motive, base, step, target } => Term::NatRec {
+            motive: Box::new(subst(motive, target_idx, rep)),
+            base: Box::new(subst(base, target_idx, rep)),
+            step: Box::new(subst(step, target_idx, rep)),
+            target: Box::new(subst(target, target_idx, rep)),
+        },
         Term::Pi(a, b) => Term::Pi(
             Box::new(subst(a, target_idx, rep)),
             Box::new(subst(b, target_idx + 1, &shift(rep, 1, 0))),
@@ -182,7 +213,30 @@ pub fn beta_reduce_top(body: &Term, arg: &Term) -> Term {
 /// Full strong beta + iota (EqSubst on Refl) normalization.
 pub fn normalize(term: &Term) -> Term {
     match term {
-        Term::Var(_) | Term::Sort(_) | Term::Const(_) => term.clone(),
+        Term::Var(_) | Term::Sort(_) | Term::Const(_) | Term::Nat | Term::Zero => term.clone(),
+        Term::Succ(n) => Term::Succ(Box::new(normalize(n))),
+        Term::NatRec { motive, base, step, target } => {
+            let nt = normalize(target);
+            match nt {
+                Term::Zero => normalize(base),
+                Term::Succ(pred) => {
+                    let rec_val = Term::NatRec {
+                        motive: motive.clone(),
+                        base: base.clone(),
+                        step: step.clone(),
+                        target: pred.clone(),
+                    };
+                    let s_k = Term::App(step.clone(), pred);
+                    normalize(&Term::App(Box::new(s_k), Box::new(rec_val)))
+                }
+                other => Term::NatRec {
+                    motive: Box::new(normalize(motive)),
+                    base: Box::new(normalize(base)),
+                    step: Box::new(normalize(step)),
+                    target: Box::new(other),
+                },
+            }
+        }
         Term::Pi(a, b) => Term::Pi(Box::new(normalize(a)), Box::new(normalize(b))),
         Term::Lam(a, body) => Term::Lam(Box::new(normalize(a)), Box::new(normalize(body))),
         Term::App(f, arg) => {
@@ -344,6 +398,64 @@ pub fn infer_type(env: &GlobalEnv, ctx: &[Term], term: &Term) -> Result<Term, St
                 return Err("EqSubst equality proof does not prove Eq A x y".into());
             }
             Ok(normalize(&Term::App(motive.clone(), y.clone())))
+        }
+
+        Term::Nat => Ok(Term::Sort(1)),
+
+        Term::Zero => Ok(Term::Nat),
+
+        Term::Succ(n) => {
+            let tn = infer_type(env, ctx, n)?;
+            if !is_def_eq(&tn, &Term::Nat) {
+                return Err(format!("succ expects Nat, got {:?}", normalize(&tn)));
+            }
+            Ok(Term::Nat)
+        }
+
+        Term::NatRec { motive, base, step, target } => {
+            let m_ty = normalize(&infer_type(env, ctx, motive)?);
+            match m_ty {
+                Term::Pi(m_dom, m_cod) => {
+                    if !is_def_eq(&m_dom, &Term::Nat) || !matches!(normalize(&m_cod), Term::Sort(_)) {
+                        return Err("nat_rec motive must have type Pi (_ : Nat), Sort(u)".into());
+                    }
+                }
+                _ => return Err("nat_rec motive must be a dependent family over Nat".into()),
+            }
+            let exp_base = Term::App(motive.clone(), Box::new(Term::Zero));
+            let act_base = infer_type(env, ctx, base)?;
+            if !is_def_eq(&act_base, &exp_base) {
+                return Err(format!(
+                    "nat_rec base mismatch: expected {:?}, got {:?}",
+                    normalize(&exp_base),
+                    normalize(&act_base)
+                ));
+            }
+            // Expected step type: Pi (k : Nat), P k -> P (succ k)
+            let m1 = shift(motive, 1, 0);
+            let m2 = shift(motive, 2, 0);
+            let p_k = Term::App(Box::new(m1), Box::new(Term::Var(0)));
+            let p_succ_k = Term::App(
+                Box::new(m2),
+                Box::new(Term::Succ(Box::new(Term::Var(1)))),
+            );
+            let exp_step = Term::Pi(
+                Box::new(Term::Nat),
+                Box::new(Term::Pi(Box::new(p_k), Box::new(p_succ_k))),
+            );
+            let act_step = infer_type(env, ctx, step)?;
+            if !is_def_eq(&act_step, &exp_step) {
+                return Err(format!(
+                    "nat_rec step mismatch:\n  expected: {:?}\n  got:      {:?}",
+                    normalize(&exp_step),
+                    normalize(&act_step)
+                ));
+            }
+            let act_target = infer_type(env, ctx, target)?;
+            if !is_def_eq(&act_target, &Term::Nat) {
+                return Err("nat_rec target must have type Nat".into());
+            }
+            Ok(normalize(&Term::App(motive.clone(), target.clone())))
         }
     }
 }

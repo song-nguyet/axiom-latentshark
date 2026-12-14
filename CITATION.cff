@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use AXIOM-SHARK in your research, please cite this work."
+title: "AXIOM-SHARK: Random Matrix Wiretaps, Coupled Sparse Crosscoder GDB, Inductive Dependent-Type Certificates, and Adjoint PDE Observatories for Post-Language AI"
+version: 2.0.0
+date-released: 2026-12-14
+license: MIT
+url: "https://github.com/song-nguyet/axiom-latentshark"
+repository-code: "https://github.com/song-nguyet/axiom-latentshark"
+authors:
+  - alias: "song-nguyet"
+    name: "Song Nguyet Research Collective"
+keywords:
+  - neuralese
+  - random-matrix-theory
+  - sparse-crosscoders
+  - dependent-types
+  - symplectic-integrators
