@@ -11,13 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Run Native Rust Mathematical Kernel Tests (6 Suites incl. Mini-Lean DSL)
+      - name: Run Native Rust Mathematical Kernel Tests (7 Suites incl. Crosscoder GDB & Auto-Tactics)
         run: cargo test --release
-      - name: Build CLI & Verify Mini-Lean Dependent-Type Certificates (.pf)
+      - name: Build CLI, Verify Mini-Lean Auto-Tactics (.pf) & Sparse Crosscoder GDB
         run: |
           cargo build --release
           ./target/release/axiom-shark verify-all ./artifacts
           ./target/release/axiom-shark check-proof proofs/sspj_certificates.pf
+          ./target/release/axiom-shark check-proof proofs/sspj_v1_tactics.pf
+          ./target/release/axiom-shark crosscoder-gdb
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

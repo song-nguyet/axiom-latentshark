@@ -1,0 +1,47 @@
+-- ============================================================================
+-- AXIOM-SHARK ProofForge v1.0.0 — Automated LCF Tactic Synthesis (`by auto_eq`)
+-- Synthesizes raw De Bruijn Calculus of Constructions proofs & checks in Kernel!
+-- ============================================================================
+
+axiom LatentVec : Type 0;
+axiom proj_par  : LatentVec -> LatentVec;
+axiom sspj_op   : LatentVec -> LatentVec;
+axiom monitor_f : LatentVec -> LatentVec;
+
+axiom ax_orth_decomp : forall (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par (proj_par h));
+axiom ax_proj_idemp  : forall (h : LatentVec), Eq LatentVec (proj_par (proj_par h)) (proj_par h);
+
+-- 1. Polymorphic Symmetry synthesized automatically!
+theorem auto_eq_sym :
+  forall (A : Type 0), forall (x : A), forall (y : A), Eq A x y -> Eq A y x :=
+  by auto_eq;
+
+-- 2. Polymorphic Reverse-Triangle Transitivity (y = x -> y = z -> x = z)
+theorem auto_zig_zag_trans :
+  forall (A : Type 0), forall (x : A), forall (y : A), forall (z : A),
+    Eq A y x -> Eq A y z -> Eq A x z :=
+  by auto_eq;
+
+-- 3. Polymorphic Nested Congruence: x = y -> g (f x) = g (f y)
+theorem auto_nested_congr :
+  forall (A : Type 0), forall (B : Type 0), forall (C : Type 0),
+  forall (f : A -> B), forall (g : B -> C), forall (x : A), forall (y : A),
+    Eq A x y -> Eq C (g (f x)) (g (f y)) :=
+  by auto_eq;
+
+-- 4. Primary SSPJ Zero-Distortion synthesized via BFS Equational Resolution
+theorem auto_sspj_zero_distortion :
+  forall (h : LatentVec), Eq LatentVec (proj_par (sspj_op h)) (proj_par h) :=
+  by auto_eq;
+
+-- 5. 4-Hop Multi-Agent Cascade Invariance: P_||(SSPJ^4(h)) = P_||(h)
+theorem auto_sspj_quad_cascade :
+  forall (h : LatentVec),
+    Eq LatentVec (proj_par (sspj_op (sspj_op (sspj_op (sspj_op h))))) (proj_par h) :=
+  by auto_eq;
+
+-- 6. Downstream Monitor Invariance under 3-Hop SSPJ Firewall
+theorem auto_monitor_invariance :
+  forall (h : LatentVec),
+    Eq LatentVec (monitor_f (proj_par (sspj_op (sspj_op (sspj_op h))))) (monitor_f (proj_par h)) :=
+  by auto_eq;

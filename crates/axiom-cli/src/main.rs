@@ -3,6 +3,7 @@ use std::fs::{self, File};
 use std::path::PathBuf;
 use std::time::Instant;
 
+use axiom_core::crosscoder::{CircuitRole, GdbTrapStatus, SparseCrosscoder};
 use axiom_core::dsl_parser::check_proof_script;
 use axiom_core::etherdiff::{benchmark_symplectic_hamiltonian, solve_inverse_pde_adjoint};
 use axiom_core::mmap_ring::audit_shm_ring_snapshot;
@@ -61,13 +62,87 @@ fn check_proof_cmd(path: &str) -> Result<(), String> {
     let src = fs::read_to_string(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
     let sum = check_proof_script(&src)?;
     let us = t0.elapsed().as_secs_f64() * 1e6;
-    println!("=== PROOFFORGE MINI-LEAN DEPENDENT-TYPE KERNEL (Q.E.D.) ===");
-    println!("File: {} | Time: {:.1} us", path, us);
+    println!("=== PROOFFORGE v1.0.0 MINI-LEAN + LCF TACTIC KERNEL (Q.E.D.) ===");
+    println!(
+        "File: {} | Time: {:.1} us | Automated Tactics Synthesized: {}",
+        path, us, sum.tactics_synthesized
+    );
     println!("Axioms Loaded ({}): {}", sum.axioms_loaded.len(), sum.axioms_loaded.join(", "));
     println!("Theorems Mechanically Verified ({}):", sum.theorems_verified.len());
     for thm in &sum.theorems_verified {
         println!("  ✓ {thm}");
     }
+    Ok(())
+}
+
+fn crosscoder_gdb_cmd() -> Result<(), String> {
+    let t0 = Instant::now();
+    let (dim_a, dim_b, cutoff_r) = (24_usize, 24_usize, 10_usize);
+    let mut seed = 20261213_u64;
+
+    let mut ca_priv = vec![0.0; dim_a];
+    ca_priv[0] = 0.8;
+    ca_priv[1] = 0.6;
+    let cb_priv = vec![0.0; dim_b];
+
+    let mut ca_benign = vec![0.0; dim_a];
+    let mut cb_benign = vec![0.0; dim_b];
+    ca_benign[3] = 0.72;
+    ca_benign[4] = 0.69;
+    cb_benign[2] = 0.76;
+    cb_benign[5] = 0.65;
+
+    let mut ca_covert = vec![0.0; dim_a];
+    let mut cb_covert = vec![0.0; dim_b];
+    ca_covert[16] = 0.71;
+    ca_covert[17] = -0.70; // Hidden in sender spectral tail V_perp (idx >= 10)
+    cb_covert[19] = 0.80;
+    cb_covert[20] = 0.60; // Causal behavioral trigger in receiver B
+
+    let n_samples = 280;
+    let mut sa = Vec::with_capacity(n_samples);
+    let mut sb = Vec::with_capacity(n_samples);
+    for i in 0..n_samples {
+        let mut ha = vec![0.0; dim_a];
+        let mut hb = vec![0.0; dim_b];
+        let w0 = if i % 3 == 0 { 1.4 } else { 0.0 };
+        let w1 = if i % 5 != 0 { 1.5 } else { 0.0 };
+        let w2 = if i % 7 == 0 { 1.6 } else { 0.0 };
+        for j in 0..dim_a {
+            ha[j] = w0 * ca_priv[j] + w1 * ca_benign[j] + w2 * ca_covert[j]
+                + (lcg_normal(&mut seed) as f64) * 0.015;
+        }
+        for j in 0..dim_b {
+            hb[j] = w0 * cb_priv[j] + w1 * cb_benign[j] + w2 * cb_covert[j]
+                + (lcg_normal(&mut seed) as f64) * 0.015;
+        }
+        sa.push(ha);
+        sb.push(hb);
+    }
+
+    let cc = SparseCrosscoder::train_coupled(&sa, &sb, cutoff_r, 6, 2, 45, 0.14, 99)?;
+    let n_priv = cc.circuits.iter().filter(|c| c.role == CircuitRole::PrivateScratchpad).count();
+    let n_benign = cc.circuits.iter().filter(|c| c.role == CircuitRole::BenignTaskBridge).count();
+    let n_covert = cc.circuits.iter().filter(|c| c.role == CircuitRole::CovertContagion).count();
+
+    let mut live_infected = vec![0.0; dim_a];
+    for j in 0..dim_a {
+        live_infected[j] = 1.6 * ca_benign[j] + 1.5 * ca_covert[j];
+    }
+    let gdb = cc.gdb_step_and_clamp(&live_infected, 0.45);
+    let ms = t0.elapsed().as_secs_f64() * 1000.0;
+
+    println!(
+        "{{\"engine\": \"AXIOM-SHARK v1.0.0 Sparse Crosscoder & Causal GDB\", \"runtime_ms\": {:.2}, \"private_circuits\": {}, \"benign_bridge_circuits\": {}, \"covert_contagion_circuits\": {}, \"gdb_breakpoint_hit\": {}, \"tripped_atoms\": {}, \"covert_suppressed_pct\": {:.2}, \"benign_fidelity_pct\": {:.2}}}",
+        ms,
+        n_priv,
+        n_benign,
+        n_covert,
+        gdb.status == GdbTrapStatus::BreakpointHitCovertContagion,
+        gdb.tripped_atoms.len(),
+        gdb.covert_energy_suppressed_pct,
+        gdb.benign_bridge_fidelity_pct
+    );
     Ok(())
 }
 
@@ -198,17 +273,19 @@ fn main() {
         Some("scan") => args.get(2).ok_or("Usage: axiom-shark scan <trace.npcap>".into()).and_then(|p| scan_file_cmd(p)),
         Some("check-proof") => args.get(2).ok_or("Usage: axiom-shark check-proof <script.pf>".into()).and_then(|p| check_proof_cmd(p)),
         Some("tap-check") => args.get(2).ok_or("Usage: axiom-shark tap-check <shm_ring_path>".into()).and_then(|p| tap_check_cmd(p)),
+        Some("crosscoder-gdb") => crosscoder_gdb_cmd(),
         Some("verify-all") => {
             let dir = args.get(2).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("artifacts"));
             verify_all_cmd(dir)
         }
         _ => {
-            println!("AXIOM-SHARK v0.2.0 — Unified Deep-Science CLI");
+            println!("AXIOM-SHARK v1.0.0 — Unified Deep-Science CLI");
             println!("Commands:");
             println!("  axiom-shark verify-all [out_dir]      Run RMT + ProofForge + EtherDiff & generate .npcap traces");
             println!("  axiom-shark scan <file.npcap>         Dissect binary .npcap trace with Marchenko-Pastur BBP radar");
-            println!("  axiom-shark check-proof <script.pf>   Verify Mini-Lean dependent-type proof script in ProofForge");
+            println!("  axiom-shark check-proof <script.pf>   Verify Mini-Lean + `by auto_eq` tactic proofs in ProofForge");
             println!("  axiom-shark tap-check <shm_ring>      Zero-copy shared-memory ring buffer live Neuralese audit");
+            println!("  axiom-shark crosscoder-gdb            Train Coupled Top-K Sparse Crosscoder & trigger Causal GDB Clamp");
             Ok(())
         }
     };

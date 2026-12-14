@@ -1,9 +1,9 @@
 # AXIOM-SHARK — Unified Deep-Science Engine & 3D Observatory
 
 <p align="center">
-  <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20GW--OT%20CI" alt="CI Status" /></a>
-  <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WASM%20SIMD%20%2B%20Mini--Lean-34d399" alt="Live 3D Observatory" /></a>
-  <img src="https://img.shields.io/badge/Release-v0.2.0-10b981" alt="v0.2.0" />
+  <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20Crosscoder%20CI" alt="CI Status" /></a>
+  <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WebGPU%20WGSL%20%2B%20WASM%20%2B%20GDB-34d399" alt="Live 3D Observatory" /></a>
+  <img src="https://img.shields.io/badge/Release-v1.0.0-10b981" alt="v1.0.0" />
   <img src="https://img.shields.io/badge/Rust%20Core-Zero%20External%20Crates-fbbf24" alt="Zero External Crates" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
@@ -13,15 +13,29 @@
 </p>
 
 <p align="center">
-  <b>Wireshark + Trusted Dependent-Type Kernel + Symplectic/Adjoint PDE Studio for Post-Language AI</b><br/>
-  <a href="https://song-nguyet.github.io/axiom-latentshark/"><b>🚀 Launch Live 60-FPS 3D Scientific Observatory (GitHub Pages)</b></a> •
-  <a href="#giải-thích-chi-tiết-bằng-tiếng-việt"><b>🇻🇳 Đọc Bản Giải Thích Tiếng Việt Đầy Đủ</b></a>
+  <b>Wireshark + Sparse Crosscoder Causal GDB + Automated Tactic Dependent-Type Kernel + WebGPU PDE Studio</b><br/>
+  <a href="https://song-nguyet.github.io/axiom-latentshark/"><b>🚀 Launch Live WebGPU WGSL + WASM 3D Observatory</b></a> •
+  <a href="https://song-nguyet.github.io/"><b>🌐 @song-nguyet Unified Quartet Hub</b></a> •
+  <a href="#giải-thích-chi-tiết-bằng-tiếng-việt"><b>🇻🇳 Tiếng Việt</b></a>
 </p>
 
-> **Part III of the Neuralese Research & Systems Trilogy (`@song-nguyet`):**
-> 1. **[`neuralese-stego-sspj`](https://github.com/song-nguyet/neuralese-stego-sspj)** — Theoretical security proofs, Logit-Metamer steganography (`STMS`) & inline spectral firewall (`SSPJ`).
-> 2. **[`holoneuralese`](https://github.com/song-nguyet/holoneuralese)** — Unitary Fourier-Phase Holographic thought protocol (`ntp1://`), ISTA Resonator factorization, surgical concept redaction & MCP Server.
-> 3. **[`axiom-latentshark`](https://github.com/song-nguyet/axiom-latentshark)** *(This Repo)* — Zero-dependency native Rust `.npcap` wiretap, Marchenko–Pastur / Tracy–Widom BBP Random Matrix Radar, Dependent-Type $\lambda C$ Proof Kernel & Symplectic/Adjoint PDE 3D Observatory.
+> **Part III of the Post-Language Scientific AI Quartet (`@song-nguyet` — [Unified Hub](https://song-nguyet.github.io/)):**
+> 1. **[`neuralese-stego-sspj` `v1.0.0`](https://github.com/song-nguyet/neuralese-stego-sspj)** — Theoretical security proofs, real pretrained `SmolLM2-135M` verification, `SSPJ` firewall, compiled PDFs & `NPCAP-Security-Zoo`.
+> 2. **[`holoneuralese` `v1.0.0`](https://github.com/song-nguyet/holoneuralese)** — Unitary Fourier-Phase Holographic thought protocol (`ntp1://` & `ntp1-zk://`), Byzantine-Resilient Riemannian Swarm Consensus & MCP Server.
+> 3. **[`axiom-latentshark` `v1.0.0`](https://github.com/song-nguyet/axiom-latentshark)** *(This Repo)* — Zero-dependency Rust `.npcap` wiretap, Multi-Agent Coupled Sparse Crosscoder & Causal GDB Breakpoint, LCF `by auto_eq` Tactic `ProofForge` Kernel & WebGPU WGSL 3D Observatory.
+> 4. **[`sheaf-neuralese` `v1.0.0`](https://github.com/song-nguyet/sheaf-neuralese)** — Cellular Sheaf Cohomology $H^1(\mathcal{G};\mathcal{F})$, $O(d)$ Connection Laplacians & Exact $\mathbb{F}_2$ Persistent Homology for Global Paradox Detection.
+
+---
+
+## What's New in `v1.0.0` — Sparse Crosscoder Causal GDB, LCF `by auto_eq` Tactic Synthesis & WebGPU WGSL
+
+1. **Multi-Agent Coupled Top-$K$ Sparse Crosscoder & Causal GDB Thought Breakpoint (`crates/axiom-core/src/crosscoder.rs`):**
+   - Learns coupled sparse dictionaries $(D_A, D_B)$ across paired sender-receiver streams $(h_A, h_B)$ and partitions circuits into `PrivateScratchpad`, `BenignTaskBridge`, and `CovertContagion` (hidden in sender spectral tail $V_\perp^A$ yet causally driving receiver $B$).
+   - CLI `axiom-shark crosscoder-gdb` & Web Tab 4 execute real-time **Causal GDB Breakpoints** and **Surgical Gram–Schmidt Circuit Ablation** (`> 99%` covert contagion suppression, `> 99%` benign task fidelity).
+2. **LCF-Style Automated Proof Synthesis Tactic (`by auto_eq` in `dsl_parser.rs` & `proofs/sspj_v1_tactics.pf`):**
+   - Bidirectional BFS equational resolution + universal axiom subterm instantiation + nested congruence lifting automatically synthesizes raw De Bruijn $\lambda C$ proof trees (`auto_sspj_quad_cascade`, `auto_monitor_invariance`, `auto_nested_congr`) and verifies every synthesized proof inside the trusted `proofforge` kernel.
+3. **WebGPU WGSL Compute Shaders (`docs/shaders/axiom_compute.wgsl` & `docs/index.html`):**
+   - Native `@compute @workgroup_size(8, 8, 1)` WGSL kernels executing on `navigator.gpu` alongside freestanding LLVM `wasm32` SIMD128 (`docs/axiom_kernels.wasm`).
 
 ---
 
