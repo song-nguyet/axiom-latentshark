@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20Crosscoder%20CI" alt="CI Status" /></a>
   <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WebGPU%20WGSL%20%2B%20WASM%20%2B%20GDB-34d399" alt="Live 3D Observatory" /></a>
-  <img src="https://img.shields.io/badge/Release-v2.0.0%20(Inductive%20Nat%20%2B%20Multi--OS%20%2B%20PDF)-10b981" alt="v2.0.0" />
+  <a href="https://github.com/song-nguyet/axiom-latentshark/releases/latest"><img src="https://img.shields.io/github/v/release/song-nguyet/axiom-latentshark?label=Release&color=10b981" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Rust%20Core-Zero%20External%20Crates-fbbf24" alt="Zero External Crates" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
@@ -19,15 +19,23 @@
   <a href="#giải-thích-chi-tiết-bằng-tiếng-việt"><b>🇻🇳 Tiếng Việt</b></a>
 </p>
 
-> **Part III of the Post-Language Scientific AI Quartet (`@song-nguyet` — [Unified Hub](https://song-nguyet.github.io/)):**
-> 1. **[`neuralese-stego-sspj` `v1.0.0`](https://github.com/song-nguyet/neuralese-stego-sspj)** — Theoretical security proofs, real pretrained `SmolLM2-135M` verification, `SSPJ` firewall, compiled PDFs & `NPCAP-Security-Zoo`.
-> 2. **[`holoneuralese` `v1.0.0`](https://github.com/song-nguyet/holoneuralese)** — Unitary Fourier-Phase Holographic thought protocol (`ntp1://` & `ntp1-zk://`), Byzantine-Resilient Riemannian Swarm Consensus & MCP Server.
-> 3. **[`axiom-latentshark` `v1.0.0`](https://github.com/song-nguyet/axiom-latentshark)** *(This Repo)* — Zero-dependency Rust `.npcap` wiretap, Multi-Agent Coupled Sparse Crosscoder & Causal GDB Breakpoint, LCF `by auto_eq` Tactic `ProofForge` Kernel & WebGPU WGSL 3D Observatory.
-> 4. **[`sheaf-neuralese` `v1.0.0`](https://github.com/song-nguyet/sheaf-neuralese)** — Cellular Sheaf Cohomology $H^1(\mathcal{G};\mathcal{F})$, $O(d)$ Connection Laplacians & Exact $\mathbb{F}_2$ Persistent Homology for Global Paradox Detection.
+> **Part of the 12-repository Post-Language AI Decalogy (`@song-nguyet`) — [Unified Hub & Live 3D Observatory](https://song-nguyet.github.io/).**
+> Sibling repos: [`neuralese-stego-sspj`](https://github.com/song-nguyet/neuralese-stego-sspj) · [`holoneuralese`](https://github.com/song-nguyet/holoneuralese) · [`sheaf-neuralese`](https://github.com/song-nguyet/sheaf-neuralese) · [`neuralese-sdk`](https://github.com/song-nguyet/neuralese-sdk) · [`neuralese-pocket-lab`](https://github.com/song-nguyet/neuralese-pocket-lab) · [`jko-neuralese`](https://github.com/song-nguyet/jko-neuralese) — full 12-repo table at the hub.
 
 ---
 
-## What's New in `v1.0.0` — Sparse Crosscoder Causal GDB, LCF `by auto_eq` Tactic Synthesis & WebGPU WGSL
+## What's New in `v2.0.0` — Calculus of Inductive Constructions (`Nat`), Quartet Pipeline & Multi-OS Release
+
+1. **Calculus of Inductive Constructions (`Nat`, `zero`, `succ`, `nat_rec` + `def`):**
+   - Mechanically proves `sspj_all_n_hops_invariance` (`forall n : Nat, forall h : LatentVec, P_||(SSPJ^n(h)) = P_||(h)`) by dependent mathematical induction over all $n \in \mathbb{N}$ (`proofs/inductive_nat_sspj.pf`).
+2. **4-Repo Unified Quartet Pipeline (`python/axiom_shark/quartet_pipeline.py`):**
+   - End-to-end verification uniting `holoneuralese` -> `neuralese-stego-sspj` -> `axiom-latentshark` -> `sheaf-neuralese`.
+3. **Multi-OS Native Binaries (`Linux x86_64`, `macOS ARM64`, `Windows x86_64`, `WASM SIMD128`) & Compiled Paper PDF (`AXIOM_SHARK_Paper_v2.0.pdf`)** + `CITATION.cff`.
+   - Download from the [v2.0.0 release](https://github.com/song-nguyet/axiom-latentshark/releases/tag/v2.0.0).
+
+---
+
+## v1.0.0 Release Notes — Sparse Crosscoder Causal GDB, LCF `by auto_eq` Tactic Synthesis & WebGPU WGSL
 
 1. **Multi-Agent Coupled Top-$K$ Sparse Crosscoder & Causal GDB Thought Breakpoint (`crates/axiom-core/src/crosscoder.rs`):**
    - Learns coupled sparse dictionaries $(D_A, D_B)$ across paired sender-receiver streams $(h_A, h_B)$ and partitions circuits into `PrivateScratchpad`, `BenignTaskBridge`, and `CovertContagion` (hidden in sender spectral tail $V_\perp^A$ yet causally driving receiver $B$).
