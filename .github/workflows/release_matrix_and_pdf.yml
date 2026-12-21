@@ -28,6 +28,7 @@ jobs:
             AXIOM_SHARK_Paper_v2.0.pdf
             docs/axiom_kernels.wasm
       - name: Attach Paper PDF & WASM SIMD Kernel to Release
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -69,6 +70,7 @@ jobs:
           name: bin-${{ matrix.asset }}
           path: ${{ matrix.asset }}
       - name: Upload Native Binary to GitHub Release
+        if: github.event_name != 'push'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

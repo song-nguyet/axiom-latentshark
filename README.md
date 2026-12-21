@@ -1,5 +1,7 @@
 # AXIOM-SHARK — Unified Deep-Science Engine & 3D Observatory
 
+> **Zenodo DOI:** [`10.5281/zenodo.25467764`](https://doi.org/10.5281/zenodo.25467764) (record version `2.0.0`; archived from the archive-only patch release `v2.0.1`).
+
 <p align="center">
   <a href="https://github.com/song-nguyet/axiom-latentshark/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/axiom-latentshark/ci.yml?branch=main&label=Rust%20Kernels%20%2B%20Crosscoder%20CI" alt="CI Status" /></a>
   <a href="https://song-nguyet.github.io/axiom-latentshark/"><img src="https://img.shields.io/badge/Live%203D%20Observatory-WebGPU%20WGSL%20%2B%20WASM%20%2B%20GDB-34d399" alt="Live 3D Observatory" /></a>
