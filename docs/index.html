@@ -163,7 +163,7 @@
   textarea.editor:focus { border-color: var(--cyan); }
 </style>
 <meta property="og:title" content="AXIOM-SHARK — @song-nguyet" />
-<meta property="og:description" content="Zero-Copy .npcap BBP Radar, Sparse Crosscoder GDB & Dependent-Type λC Kernel" />
+<meta property="og:description" content="Mapped-File Snapshot BBP Radar, Sparse Crosscoder GDB & Custom Mini-Lean Kernel" />
 <meta property="og:image" content="https://raw.githubusercontent.com/song-nguyet/axiom-latentshark/main/assets/social_preview_1280x640.png" />
 <meta property="og:url" content="https://song-nguyet.github.io/axiom-latentshark/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -238,9 +238,10 @@
       </div>
       <div class="card">
         <div class="card-hdr">
-          <span>Kết Quả Elaborator De Bruijn &amp; Hạt Nhân λC</span>
-          <span id="pfBadge" style="color:var(--emerald)">KERNEL VERIFIED ✓</span>
+          <span>Kết Quả Elaborator De Bruijn &amp; Hạt Nhân Mini-Lean Tập Con</span>
+          <span id="pfBadge" style="color:var(--emerald)">CUSTOM KERNEL CHECK ✓</span>
         </div>
+        <p style="color:var(--muted);font-size:12px;margin:0 0 8px 0;">Tập con kiểu phụ thuộc tự viết (không phải toàn bộ CIC/Lean 4); preset SSPJ chỉ được kiểm chứng có điều kiện trên các tiên đề <code>ax_decomp</code>/<code>ax_idemp</code>.</p>
         <div class="codebox" id="pfLog"></div>
       </div>
     </div>
@@ -295,7 +296,7 @@
       <div class="card">
         <div class="card-hdr">
           <span>Nhật Ký Điểm Dừng Nhân Quả (Causal GDB Stack Trace)</span>
-          <span style="color:var(--emerald)">O(M·d) Zero-Copy</span>
+          <span style="color:var(--emerald)">O(M·d) Sparse GDB</span>
         </div>
         <div class="codebox" id="gdbLog"></div>
       </div>
@@ -674,7 +675,7 @@ function drawRmtChart() {
 // =====================================================================
 // TAB 1: LIVE MINI-LEAN (.PF) PARSER + DE BRUIJN ELABORATOR + λC KERNEL
 // =====================================================================
-const PF_PRESET_VALID = `-- Mini-Lean 4 Dependent-Type Formal Security Script (.pf)
+const PF_PRESET_VALID = `-- Custom Mini-Lean dependent-equality subset script (.pf; not full CIC/Lean 4)
 axiom LatentVec : Type 0;
 axiom proj_par  : LatentVec -> LatentVec;
 axiom sspj_op   : LatentVec -> LatentVec;
@@ -1012,6 +1013,7 @@ function compileMiniLean() {
   const t0 = performance.now();
   try {
     const cmds = parsePfScript(src);
+    const axiomCount = cmds.filter(c => c.kind === 'axiom').length;
     let env = {}, logs = [];
     cmds.forEach(c => {
       if (c.kind === 'axiom') {
@@ -1026,11 +1028,12 @@ function compileMiniLean() {
           throw `SOUNDNESS TYPE ERROR in theorem '${c.nm}':\n  • Declared Goal : ${prettyT(normT(c.ty))}\n  • Inferred Proof: ${prettyT(normT(inf))}`;
         }
         env[c.nm] = c.ty;
-        logs.push(`✓ [Q.E.D.${c.isAuto ? ' · AUTO-TACTIC' : ''}] ${c.nm}\n    De Bruijn Type: ${prettyT(normT(c.ty))}`);
+        const status = axiomCount > 0 ? 'CONDITIONAL Q.E.D.' : 'Q.E.D.';
+        logs.push(`✓ [${status}${c.isAuto ? ' · AUTO-TACTIC' : ''}] ${c.nm}\n    De Bruijn Type: ${prettyT(normT(c.ty))}`);
       }
     });
     const ms = (performance.now() - t0).toFixed(2);
-    badge.textContent = `VERIFIED (${cmds.length} decls, ${ms} ms) ✓`;
+    badge.textContent = `CHECKED (${cmds.length} decls, ${axiomCount} axioms, ${ms} ms) ✓`;
     badge.style.color = 'var(--emerald)';
     logEl.textContent = logs.join('\n\n');
     logEl.style.color = '#a7f3d0';

@@ -1,7 +1,9 @@
 -- ============================================================================
--- AXIOM-SHARK ProofForge v2.0.0 — Calculus of Inductive Constructions (`Nat`)
+-- AXIOM-SHARK ProofForge v2.0.0 — custom Mini-Lean dependent-equality + `Nat` subset
 -- Proves All-N-Hops Firewall Principal Zero-Distortion by Dependent Induction!
 -- ============================================================================
+-- STATUS: conditional on explicit unproved domain axioms ax_orth_decomp and ax_proj_idemp.
+-- SCOPE: custom Mini-Lean dependent-equality + Nat subset; not full CIC/Lean 4 and not real-vector semantics.
 
 axiom LatentVec : Type 0;
 axiom proj_par  : LatentVec -> LatentVec;

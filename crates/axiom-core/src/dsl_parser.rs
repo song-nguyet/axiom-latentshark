@@ -580,6 +580,8 @@ pub struct ProofCheckSummary {
     pub axioms_loaded: Vec<String>,
     pub theorems_verified: Vec<String>,
     pub tactics_synthesized: usize,
+    pub kernel_scope: &'static str,
+    pub proof_status: &'static str,
 }
 
 /// Parses, synthesizes `by auto_eq` tactics, and mechanically verifies an entire `.pf` script!
@@ -643,10 +645,17 @@ pub fn check_proof_script(script: &str) -> Result<ProofCheckSummary, String> {
         }
     }
 
+    let proof_status = if axioms_loaded.is_empty() {
+        "closed_relative_to_kernel"
+    } else {
+        "conditional_on_declared_axioms"
+    };
     Ok(ProofCheckSummary {
         axioms_loaded,
         theorems_verified,
         tactics_synthesized,
+        kernel_scope: "custom_mini_lean_dependent_equality_subset_not_full_cic",
+        proof_status,
     })
 }
 
@@ -686,6 +695,11 @@ mod tests {
         assert_eq!(summary.axioms_loaded.len(), 5);
         assert_eq!(summary.theorems_verified.len(), 5);
         assert_eq!(summary.tactics_synthesized, 5);
+        assert_eq!(
+            summary.kernel_scope,
+            "custom_mini_lean_dependent_equality_subset_not_full_cic"
+        );
+        assert_eq!(summary.proof_status, "conditional_on_declared_axioms");
 
         let bad_tactic = r#"
             theorem false_claim : forall (A : Type 0), forall (x : A), forall (y : A), Eq A x y :=
