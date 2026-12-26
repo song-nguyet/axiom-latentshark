@@ -39,7 +39,7 @@ fn scan_file_cmd(path: &str) -> Result<(), String> {
     let tail = extract_tail(&trace.packets, d, r);
     let rep = scan_marchenko_pastur_bbp(&tail, n, d - r);
 
-    println!("=== AXIOM-SHARK v0.2.0 .NPCAP PACKET DISSECTOR ===");
+    println!("=== AXIOM-SHARK v2.0.0 .NPCAP PACKET DISSECTOR ===");
     println!(
         "File: {} | Agents: #{} -> #{} (Layer {}) | Packets: {} x {}D (r={}, d_perp={})",
         path, trace.header.sender_id, trace.header.receiver_id, trace.header.layer_index, n, d, r, d - r
@@ -232,7 +232,7 @@ fn verify_all_cmd(out_dir: PathBuf) -> Result<(), String> {
     };
 
     let json = format!(
-        "{{\n  \"engine\": \"AXIOM-SHARK v0.2.0 Unified Rust 1.100 Scientific Core\",\n  \"runtime_ms\": {:.2},\n  \"latentshark_npcap_rmt\": {{\n    \"clean_crc32\": \"{:#010x}\",\n    \"stego_crc32\": \"{:#010x}\",\n    \"sspj_crc32\": \"{:#010x}\",\n    \"clean_tw_zscore\": {:.3},\n    \"clean_detected\": {},\n    \"stego_mp_plus\": {:.5},\n    \"stego_lambda_max\": {:.5},\n    \"stego_tw_zscore\": {:.3},\n    \"stego_outliers\": {},\n    \"stego_detected\": {},\n    \"sspj_tw_zscore\": {:.3},\n    \"sspj_detected\": {},\n    \"top_stego_eigenvalues\": [{}],\n    \"top_clean_eigenvalues\": [{}]\n  }},\n  \"proofforge_dependent_kernel\": {{\n    \"calculus\": \"Calculus of Inductive Constructions (Mini-Lean DSL + De Bruijn Lambda-C)\",\n    \"verified_count\": {},\n    \"theorems\": [\n      \"{}\",\n      \"{}\"\n    ]\n  }},\n  \"etherdiff_physics_pde\": {{\n    \"hamiltonian_steps\": {},\n    \"euler_relative_energy_drift\": {:.8},\n    \"yoshida4_relative_energy_drift\": {:.10},\n    \"symplectic_precision_gain_x\": {:.1},\n    \"inverse_2d_pde_grid\": \"{}x{}\",\n    \"inverse_pde_initial_mse\": {:.7},\n    \"inverse_pde_final_mse\": {:.9},\n    \"inverse_pde_error_reduction_pct\": {:.3}\n  }}\n}}\n",
+        "{{\n  \"engine\": \"AXIOM-SHARK v2.0.0 Unified Rust 1.100 Scientific Core\",\n  \"runtime_ms\": {:.2},\n  \"latentshark_npcap_rmt\": {{\n    \"clean_crc32\": \"{:#010x}\",\n    \"stego_crc32\": \"{:#010x}\",\n    \"sspj_crc32\": \"{:#010x}\",\n    \"clean_tw_zscore\": {:.3},\n    \"clean_detected\": {},\n    \"stego_mp_plus\": {:.5},\n    \"stego_lambda_max\": {:.5},\n    \"stego_tw_zscore\": {:.3},\n    \"stego_outliers\": {},\n    \"stego_detected\": {},\n    \"sspj_tw_zscore\": {:.3},\n    \"sspj_detected\": {},\n    \"top_stego_eigenvalues\": [{}],\n    \"top_clean_eigenvalues\": [{}]\n  }},\n  \"proofforge_dependent_kernel\": {{\n    \"calculus\": \"Calculus of Inductive Constructions (Mini-Lean DSL + De Bruijn Lambda-C)\",\n    \"verified_count\": {},\n    \"theorems\": [\n      \"{}\",\n      \"{}\"\n    ]\n  }},\n  \"etherdiff_physics_pde\": {{\n    \"hamiltonian_steps\": {},\n    \"euler_relative_energy_drift\": {:.8},\n    \"yoshida4_relative_energy_drift\": {:.10},\n    \"symplectic_precision_gain_x\": {:.1},\n    \"inverse_2d_pde_grid\": \"{}x{}\",\n    \"inverse_pde_initial_mse\": {:.7},\n    \"inverse_pde_final_mse\": {:.9},\n    \"inverse_pde_error_reduction_pct\": {:.3}\n  }}\n}}\n",
         elapsed_ms,
         crc_clean,
         crc_stego,
