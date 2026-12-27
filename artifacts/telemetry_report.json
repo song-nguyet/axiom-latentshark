@@ -1,6 +1,6 @@
 {
   "engine": "AXIOM-SHARK v2.0.0 Unified Rust 1.100 Scientific Core",
-  "runtime_ms": 21.72,
+  "runtime_ms": 33.12,
   "latentshark_npcap_rmt": {
     "clean_crc32": "0xe0dae346",
     "stego_crc32": "0x0da824d1",
@@ -18,7 +18,9 @@
     "top_clean_eigenvalues": [0.07391, 0.07104, 0.06943, 0.06679, 0.06482, 0.06303, 0.06077, 0.06038, 0.05823, 0.05677, 0.05567, 0.05425]
   },
   "proofforge_dependent_kernel": {
-    "calculus": "Calculus of Inductive Constructions (Mini-Lean DSL + De Bruijn Lambda-C)",
+    "calculus": "custom Mini-Lean-style dependent-equality subset (not full CIC/Lean 4)",
+    "verification_scope": "conditional_on_explicit_declared_axioms",
+    "unproved_domain_axioms": ["ax_orth_decomp", "ax_proj_idemp"],
     "verified_count": 2,
     "theorems": [
       "eq_transitivity : forall (A : Type) (x y z : A), x = y -> y = z -> x = z",

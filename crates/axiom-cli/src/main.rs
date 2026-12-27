@@ -62,15 +62,22 @@ fn check_proof_cmd(path: &str) -> Result<(), String> {
     let src = fs::read_to_string(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
     let sum = check_proof_script(&src)?;
     let us = t0.elapsed().as_secs_f64() * 1e6;
-    println!("=== PROOFFORGE v1.0.0 MINI-LEAN + LCF TACTIC KERNEL (Q.E.D.) ===");
+    println!("=== PROOFFORGE v1.0.0 CUSTOM MINI-LEAN KERNEL CHECK ===");
     println!(
         "File: {} | Time: {:.1} us | Automated Tactics Synthesized: {}",
         path, us, sum.tactics_synthesized
     );
-    println!("Axioms Loaded ({}): {}", sum.axioms_loaded.len(), sum.axioms_loaded.join(", "));
-    println!("Theorems Mechanically Verified ({}):", sum.theorems_verified.len());
+    println!("Kernel Scope: {}", sum.kernel_scope);
+    println!("Proof Status: {}", sum.proof_status);
+    println!("Declared Axioms ({}): {}", sum.axioms_loaded.len(), sum.axioms_loaded.join(", "));
+    println!("Theorems Mechanically Type-Checked ({}):", sum.theorems_verified.len());
     for thm in &sum.theorems_verified {
         println!("  ✓ {thm}");
+    }
+    if !sum.axioms_loaded.is_empty() {
+        println!(
+            "Note: Verification is conditional on the declared axioms above; this is a custom dependent-equality subset, not a full CIC/Lean 4 or real-vector semantics proof."
+        );
     }
     Ok(())
 }
@@ -232,7 +239,7 @@ fn verify_all_cmd(out_dir: PathBuf) -> Result<(), String> {
     };
 
     let json = format!(
-        "{{\n  \"engine\": \"AXIOM-SHARK v2.0.0 Unified Rust 1.100 Scientific Core\",\n  \"runtime_ms\": {:.2},\n  \"latentshark_npcap_rmt\": {{\n    \"clean_crc32\": \"{:#010x}\",\n    \"stego_crc32\": \"{:#010x}\",\n    \"sspj_crc32\": \"{:#010x}\",\n    \"clean_tw_zscore\": {:.3},\n    \"clean_detected\": {},\n    \"stego_mp_plus\": {:.5},\n    \"stego_lambda_max\": {:.5},\n    \"stego_tw_zscore\": {:.3},\n    \"stego_outliers\": {},\n    \"stego_detected\": {},\n    \"sspj_tw_zscore\": {:.3},\n    \"sspj_detected\": {},\n    \"top_stego_eigenvalues\": [{}],\n    \"top_clean_eigenvalues\": [{}]\n  }},\n  \"proofforge_dependent_kernel\": {{\n    \"calculus\": \"Calculus of Inductive Constructions (Mini-Lean DSL + De Bruijn Lambda-C)\",\n    \"verified_count\": {},\n    \"theorems\": [\n      \"{}\",\n      \"{}\"\n    ]\n  }},\n  \"etherdiff_physics_pde\": {{\n    \"hamiltonian_steps\": {},\n    \"euler_relative_energy_drift\": {:.8},\n    \"yoshida4_relative_energy_drift\": {:.10},\n    \"symplectic_precision_gain_x\": {:.1},\n    \"inverse_2d_pde_grid\": \"{}x{}\",\n    \"inverse_pde_initial_mse\": {:.7},\n    \"inverse_pde_final_mse\": {:.9},\n    \"inverse_pde_error_reduction_pct\": {:.3}\n  }}\n}}\n",
+        "{{\n  \"engine\": \"AXIOM-SHARK v2.0.0 Unified Rust 1.100 Scientific Core\",\n  \"runtime_ms\": {:.2},\n  \"latentshark_npcap_rmt\": {{\n    \"clean_crc32\": \"{:#010x}\",\n    \"stego_crc32\": \"{:#010x}\",\n    \"sspj_crc32\": \"{:#010x}\",\n    \"clean_tw_zscore\": {:.3},\n    \"clean_detected\": {},\n    \"stego_mp_plus\": {:.5},\n    \"stego_lambda_max\": {:.5},\n    \"stego_tw_zscore\": {:.3},\n    \"stego_outliers\": {},\n    \"stego_detected\": {},\n    \"sspj_tw_zscore\": {:.3},\n    \"sspj_detected\": {},\n    \"top_stego_eigenvalues\": [{}],\n    \"top_clean_eigenvalues\": [{}]\n  }},\n  \"proofforge_dependent_kernel\": {{\n    \"calculus\": \"custom Mini-Lean-style dependent-equality subset (not full CIC/Lean 4)\",\n    \"verification_scope\": \"conditional_on_explicit_declared_axioms\",\n    \"unproved_domain_axioms\": [\"ax_orth_decomp\", \"ax_proj_idemp\"],\n    \"verified_count\": {},\n    \"theorems\": [\n      \"{}\",\n      \"{}\"\n    ]\n  }},\n  \"etherdiff_physics_pde\": {{\n    \"hamiltonian_steps\": {},\n    \"euler_relative_energy_drift\": {:.8},\n    \"yoshida4_relative_energy_drift\": {:.10},\n    \"symplectic_precision_gain_x\": {:.1},\n    \"inverse_2d_pde_grid\": \"{}x{}\",\n    \"inverse_pde_initial_mse\": {:.7},\n    \"inverse_pde_final_mse\": {:.9},\n    \"inverse_pde_error_reduction_pct\": {:.3}\n  }}\n}}\n",
         elapsed_ms,
         crc_clean,
         crc_stego,
@@ -284,7 +291,7 @@ fn main() {
             println!("  axiom-shark verify-all [out_dir]      Run RMT + ProofForge + EtherDiff & generate .npcap traces");
             println!("  axiom-shark scan <file.npcap>         Dissect binary .npcap trace with Marchenko-Pastur BBP radar");
             println!("  axiom-shark check-proof <script.pf>   Verify Mini-Lean + `by auto_eq` tactic proofs in ProofForge");
-            println!("  axiom-shark tap-check <shm_ring>      Zero-copy shared-memory ring buffer live Neuralese audit");
+            println!("  axiom-shark tap-check <shm_ring>      CRC-checked shared-memory snapshot audit (file read into memory)");
             println!("  axiom-shark crosscoder-gdb            Train Coupled Top-K Sparse Crosscoder & trigger Causal GDB Clamp");
             Ok(())
         }

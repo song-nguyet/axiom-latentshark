@@ -1,9 +1,9 @@
 """
-Zero-Copy `mmap` Shared-Memory Live Neuralese Wiretap & Cross-Trilogy Integration Bridge.
+Memory-Mapped Ring-Buffer Neuralese Snapshot Wiretap & Cross-Trilogy Integration Bridge.
 
-Connects Python / PyTorch multi-agent Neuralese streams (including `HoloNeuralese` capsules
-and `STMS` covert channels) directly to the compiled Rust `axiom-shark tap-check` binary via
-an IEEE-CRC32 protected `mmap` ring buffer (`SHRK\x02\x00`).
+Python writes `[num_slots, dim]` float32 windows into a memory-mapped file (`mmap`), then invokes
+the Rust `axiom-shark tap-check` binary, which reads the CRC32-protected `SHRK\x02\x00` snapshot
+into memory for auditing. This is a file-mapped snapshot protocol, not end-to-end zero-copy.
 """
 
 import json
@@ -16,6 +16,9 @@ import zlib
 import numpy as np
 
 SHM_MAGIC = b"SHRK\x02\x00"
+MAX_SHM_DIM = 256
+MAX_SHM_SLOTS = 65_536
+MAX_SHM_RING_BYTES = 64 * 1024 * 1024
 
 
 class SharedMemoryNeuraleseTap:
@@ -26,8 +29,14 @@ class SharedMemoryNeuraleseTap:
         self.num_slots = int(num_slots)
         self.dim = int(dim)
         self.cutoff_r = int(cutoff_r)
+        if not (0 < self.cutoff_r < self.dim <= MAX_SHM_DIM):
+            raise ValueError(f"Expected 0 < cutoff_r < dim <= {MAX_SHM_DIM}")
+        if not (4 <= self.num_slots <= MAX_SHM_SLOTS):
+            raise ValueError(f"Expected 4 <= num_slots <= {MAX_SHM_SLOTS}")
         self.seq = 0
         self.total_bytes = 32 + self.num_slots * self.dim * 4
+        if self.total_bytes > MAX_SHM_RING_BYTES:
+            raise ValueError(f"Ring snapshot exceeds {MAX_SHM_RING_BYTES} bytes")
 
         with open(self.shm_path, "wb") as f:
             f.write(b"\x00" * self.total_bytes)
@@ -36,6 +45,8 @@ class SharedMemoryNeuraleseTap:
         arr = np.ascontiguousarray(packets, dtype=np.float32)
         if arr.shape != (self.num_slots, self.dim):
             raise ValueError(f"Expected ({self.num_slots}, {self.dim}), got {arr.shape}")
+        if not (0 <= sender_id <= 0xFFFF and 0 <= receiver_id <= 0xFFFF):
+            raise ValueError("sender_id and receiver_id must fit in u16")
         self.seq += 1
         payload = arr.tobytes()
         crc = zlib.crc32(payload) & 0xFFFFFFFF

@@ -1,11 +1,13 @@
-//! `ProofForge` — Trusted Dependent-Type Kernel (Calculus of Inductive Constructions Core).
+//! `ProofForge` — Custom Mini-Lean-style dependent-equality kernel subset.
 //!
-//! Mechanically verifies formal proof terms using De Bruijn indices, predicative universe
-//! hierarchy `Sort(u)` (`Prop = Sort(0)`, `Type_0 = Sort(1)`), Dependent Products `Pi(A, B)`,
-//! `Lam(A, t)`, `App(f, a)`, full beta-normalization, and Martin-Lof Intentional Equality
-//! `Eq(A, x, y)` with `Refl(A, x)` and the dependent `J`-eliminator (`EqInd`).
+//! Verifies proof terms using De Bruijn indices, predicative universes `Sort(u)`, dependent
+//! products `Pi(A, B)`, lambdas/applications, beta normalization, intentional equality
+//! `Eq(A, x, y)`, Leibniz transport, and a `Nat`/`nat_rec` subset.
 //!
-//! Used to verify Proof-Carrying SSPJ Firewall Certificates before releasing Neuralese packets!
+//! This is not a full Calculus of Inductive Constructions or Lean 4 kernel: it has no general
+//! inductive families, universe polymorphism, quotient/recursor library, or mathlib. Every
+//! declared axiom remains trusted; SSPJ theorems are conditional on the explicit domain axioms
+//! `ax_orth_decomp` and `ax_proj_idemp`.
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Term {
