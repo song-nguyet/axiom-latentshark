@@ -1,5 +1,8 @@
 # AXIOM-SHARK — Unified Deep-Science Engine & 3D Observatory
 
+> 📖 **[AXIOM-SHARK Explained — full scientific explainer (EN/VI) / Giải thích khoa học đầy đủ song ngữ Anh–Việt](https://song-nguyet.github.io/axiom-latentshark-explained.html)**
+
+
 > **Zenodo DOI:** [`10.5281/zenodo.25467764`](https://doi.org/10.5281/zenodo.25467764) (record version `2.0.0`; archived from the archive-only patch release `v2.0.1`).
 
 <p align="center">
