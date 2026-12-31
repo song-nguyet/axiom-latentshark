@@ -333,3 +333,53 @@ theorem sspjS_kills_tail {n : Nat} (S : Fin n → Bool) (h xi : Vn n) :
   funext i; by_cases hi : S i = true <;> simp [QS, sspjS, hi] <;> grind
 
 end Neuralese.SSPJ
+
+namespace Neuralese.SSPJ
+
+theorem dotN_PS_QS_orthogonal {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    dotN (PS S h) (QS S h) = 0 := by
+  unfold dotN
+  have hz : (List.finRange n).foldl (fun acc i => acc + PS S h i * QS S h i) 0 =
+      (List.finRange n).foldl (fun acc (_ : Fin n) => acc + (0 : Rat)) 0 := by
+    apply foldl_congr_rat _ _ _ _ 0
+    intro acc i
+    by_cases hi : S i = true <;> simp [PS, QS, hi]
+  rw [hz, foldl_zero_rat]
+
+theorem dotN_PS_pythagoras {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    dotN h h = dotN (PS S h) (PS S h) + dotN (QS S h) (QS S h) := by
+  rw [dotN_self_eq_sq h, dotN_self_eq_sq (PS S h), dotN_self_eq_sq (QS S h)]
+  have hterm : ∀ i : Fin n, h i ^ 2 = PS S h i ^ 2 + QS S h i ^ 2 := by
+    intro i
+    by_cases hi : S i = true <;> simp [PS, QS, hi] <;> grind
+  have e : (List.finRange n).foldl (fun acc i => acc + h i ^ 2) 0 =
+      (List.finRange n).foldl (fun acc i => acc + (PS S h i ^ 2 + QS S h i ^ 2)) 0 := by
+    apply foldl_congr_rat _ _ _ _ 0
+    intro acc i
+    rw [hterm i]
+  rw [e]
+  have hsplit := foldl_add_split (List.finRange n)
+    (fun i => PS S h i ^ 2) (fun i => QS S h i ^ 2) 0 0
+  rw [show (0 : Rat) + 0 = 0 by grind] at hsplit
+  exact hsplit
+
+theorem dotN_PS_contraction {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    dotN (PS S h) (PS S h) ≤ dotN h h := by
+  rw [dotN_PS_pythagoras S h]
+  have hq : 0 ≤ dotN (QS S h) (QS S h) := by
+    rw [dotN_self_eq_sq]
+    have hnonneg : ∀ i : Fin n, 0 ≤ QS S h i ^ 2 := fun i => rat_sq_nonneg _
+    have hsum : ∀ (l : List (Fin n)) (init : Rat), 0 ≤ init →
+        (l.foldl (fun acc i => acc + QS S h i ^ 2) init) ≥ 0 := by
+      intro l
+      induction l with
+      | nil => intro init hi; simpa using hi
+      | cons x xs ih =>
+        intro init hi
+        simp only [List.foldl]
+        apply ih
+        exact Rat.add_nonneg (a := init) (b := QS S h x ^ 2) hi (hnonneg x)
+    exact hsum (List.finRange n) 0 (by grind)
+  grind
+
+end Neuralese.SSPJ
