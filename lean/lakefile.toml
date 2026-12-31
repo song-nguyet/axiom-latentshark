@@ -1,0 +1,5 @@
+name = "neuralese-lean-axiom_latentshark"
+version = "1.0.0"
+defaultTargets = ["NeuraleseVerify"]
+[[lean_lib]]
+name = "NeuraleseVerify"
