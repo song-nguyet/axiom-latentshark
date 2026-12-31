@@ -284,3 +284,52 @@ theorem dotN_projection_contraction {n r : Nat} (h : Vn n) :
   grind
 
 end Neuralese.SSPJ
+
+namespace Neuralese.SSPJ
+
+/-! Arbitrary coordinate-subspace SSPJ (a subset `S : Fin n → Bool` replaces the
+prefix cutoff).  Pointwise proofs generalize every previous projector law. -/
+
+def PS {n : Nat} (S : Fin n → Bool) (h : Vn n) : Vn n := fun i => if S i then h i else 0
+def QS {n : Nat} (S : Fin n → Bool) (h : Vn n) : Vn n := fun i => if S i then 0 else h i
+def sspjS {n : Nat} (S : Fin n → Bool) (gamma sigma : Rat) (h xi : Vn n) : Vn n :=
+  fun i => if S i then h i else gamma * h i + sigma * xi i
+
+theorem PS_idem {n : Nat} (S : Fin n → Bool) (h : Vn n) : PS S (PS S h) = PS S h := by
+  funext i; by_cases hi : S i = true <;> simp [PS, hi] <;> grind
+
+theorem QS_idem {n : Nat} (S : Fin n → Bool) (h : Vn n) : QS S (QS S h) = QS S h := by
+  funext i; by_cases hi : S i = true <;> simp [QS, hi] <;> grind
+
+theorem PS_QS_zero {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    PS S (QS S h) = fun _ => 0 := by
+  funext i; by_cases hi : S i = true <;> simp [PS, QS, hi] <;> grind
+
+theorem QS_PS_zero {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    QS S (PS S h) = fun _ => 0 := by
+  funext i; by_cases hi : S i = true <;> simp [PS, QS, hi] <;> grind
+
+theorem orth_decomp_S {n : Nat} (S : Fin n → Bool) (h : Vn n) :
+    h = addn (PS S h) (QS S h) := by
+  funext i; by_cases hi : S i = true <;> simp [PS, QS, addn, hi] <;> grind
+
+theorem sspjS_principal_invariance {n : Nat} (S : Fin n → Bool)
+    (gamma sigma : Rat) (h xi : Vn n) :
+    PS S (sspjS S gamma sigma h xi) = PS S h := by
+  funext i; by_cases hi : S i = true <;> simp [PS, sspjS, hi] <;> grind
+
+theorem sspjS_iterate_principal {n : Nat} (S : Fin n → Bool)
+    (gamma sigma : Rat) (xi h : Vn n) (k : Nat) :
+    PS S (iterN (sspjS S gamma sigma · xi) k h) = PS S h := by
+  induction k generalizing h with
+  | zero => rfl
+  | succ k ih =>
+    simp only [iterN]
+    rw [sspjS_principal_invariance]
+    exact ih h
+
+theorem sspjS_kills_tail {n : Nat} (S : Fin n → Bool) (h xi : Vn n) :
+    QS S (sspjS S 0 0 h xi) = fun _ => 0 := by
+  funext i; by_cases hi : S i = true <;> simp [QS, sspjS, hi] <;> grind
+
+end Neuralese.SSPJ
