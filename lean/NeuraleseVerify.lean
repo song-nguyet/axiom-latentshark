@@ -1,3 +1,3 @@
 import NeuraleseVerify.Basic
-import NeuraleseVerify.AxiomShark
 import NeuraleseVerify.SSPJ
+import NeuraleseVerify.AxiomShark

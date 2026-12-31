@@ -48,4 +48,11 @@ theorem sspj_all_n_hops_general {n r : Nat} (gamma sigma : Rat) (xi h : Vn n) (k
     Pn r (iterN (sspjn r gamma sigma · xi) k h) = Pn r h :=
   sspjn_iterate_principal gamma sigma xi h k
 
+/-- All-n-hop SSPJ principal invariance for an arbitrary finite coordinate
+subset `S : Fin n → Bool`. -/
+theorem sspj_all_n_hops_general_subset {n : Nat} (S : Fin n → Bool)
+    (gamma sigma : Rat) (xi h : Vn n) (k : Nat) :
+    PS S (iterN (sspjS S gamma sigma · xi) k h) = PS S h :=
+  sspjS_iterate_principal gamma sigma xi h k
+
 end Neuralese.AxiomShark
