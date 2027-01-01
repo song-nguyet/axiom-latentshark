@@ -382,4 +382,20 @@ theorem dotN_PS_contraction {n : Nat} (S : Fin n → Bool) (h : Vn n) :
     exact hsum (List.finRange n) 0 (by grind)
   grind
 
+theorem PS_add {n : Nat} (S : Fin n → Bool) (h k : Vn n) :
+    PS S (addn h k) = addn (PS S h) (PS S k) := by
+  funext i; by_cases hi : S i = true <;> simp [PS, addn, hi] <;> grind
+
+theorem QS_add {n : Nat} (S : Fin n → Bool) (h k : Vn n) :
+    QS S (addn h k) = addn (QS S h) (QS S k) := by
+  funext i; by_cases hi : S i = true <;> simp [QS, addn, hi] <;> grind
+
+theorem PS_smul {n : Nat} (S : Fin n → Bool) (c : Rat) (h : Vn n) :
+    PS S (smuln c h) = smuln c (PS S h) := by
+  funext i; by_cases hi : S i = true <;> simp [PS, smuln, hi] <;> grind
+
+theorem QS_smul {n : Nat} (S : Fin n → Bool) (c : Rat) (h : Vn n) :
+    QS S (smuln c h) = smuln c (QS S h) := by
+  funext i; by_cases hi : S i = true <;> simp [QS, smuln, hi] <;> grind
+
 end Neuralese.SSPJ

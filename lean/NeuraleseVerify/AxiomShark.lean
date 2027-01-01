@@ -55,4 +55,23 @@ theorem sspj_all_n_hops_general_subset {n : Nat} (S : Fin n → Bool)
     PS S (iterN (sspjS S gamma sigma · xi) k h) = PS S h :=
   sspjS_iterate_principal S gamma sigma xi h k
 
+/-- ProofForge-style certificate: subset projector is additive. -/
+theorem sspj_subset_ps_add {n : Nat} (S : Fin n → Bool) (h k : Vn n) :
+    PS S (addn h k) = addn (PS S h) (PS S k) :=
+  PS_add S h k
+
+theorem sspj_subset_qs_add {n : Nat} (S : Fin n → Bool) (h k : Vn n) :
+    QS S (addn h k) = addn (QS S h) (QS S k) :=
+  QS_add S h k
+
+/-- ProofForge-style certificate: subset projector commutes with scalars. -/
+theorem sspj_subset_ps_smul {n : Nat} (S : Fin n → Bool) (c : Rat) (h : Vn n) :
+    PS S (smuln c h) = smuln c (PS S h) :=
+  PS_smul S c h
+
+/-- Zero-firewall subset SSPJ kills the tail component exactly. -/
+theorem sspj_subset_kills_tail {n : Nat} (S : Fin n → Bool) (h xi : Vn n) :
+    QS S (sspjS S 0 0 h xi) = fun _ => 0 :=
+  sspjS_kills_tail S h xi
+
 end Neuralese.AxiomShark
